@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#fdfdfd" />
+    <script>
+      (() => {
+        const root = document.documentElement;
+        let preference = 'system';
+        try {
+          const stored = JSON.parse(
+            localStorage.getItem('agentos-harness-web-settings') || 'null'
+          );
+          const saved = stored && stored.appearance && stored.appearance.theme;
+          if (saved === 'system' || saved === 'light' || saved === 'dark') {
+            preference = saved;
+          }
+        } catch (_) {}
+
+        const params = new URLSearchParams(window.location.search);
+        const isAgentOS = ['agentos-shell', 'agentos'].includes(params.get('runtime') || '');
+        const hostTheme = isAgentOS ? params.get('theme') : null;
+        const systemTheme = hostTheme === 'dark' || hostTheme === 'light'
+          ? hostTheme
+          : window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches
+            ? 'dark'
+            : 'light';
+        const theme = preference === 'system' ? systemTheme : preference;
+        root.dataset.theme = theme;
+        root.style.colorScheme = theme;
+        const themeColor = document.querySelector('meta[name="theme-color"]');
+        if (themeColor) themeColor.setAttribute(
+          'content',
+          theme === 'dark' ? '#1b1b1b' : '#fdfdfd'
+        );
+      })();
+    </script>
+    <title>AgentOS Harness</title>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="./src/main.tsx"></script>
+  </body>
+</html>

@@ -1,0 +1,62 @@
+# Dart
+.dart_tool/
+.packages
+.pub/
+build/
+coverage/
+
+# This is an application/service repository, so dependency lockfiles are kept.
+
+# Node.js / pnpm
+node_modules/
+.pnpm-store/
+.pnpm-debug.log*
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+*.tsbuildinfo
+.vite/
+.turbo/
+.cache/
+
+# Generated frontend bundle
+/web/dist/
+
+# Runtime state created by the web server
+/web/server/data/
+
+# Local vendor engine build cache
+/artifacts/
+
+# Rust build output
+target/
+
+# codex-relay disk-backed conversation history (may contain prompts and tool data)
+.codex-relay-history/
+**/.codex-relay-history/
+
+# Local runtime output and databases
+*.log
+*.sqlite
+*.sqlite3
+*.sqlite3-*
+*.db
+
+# Local configuration and secrets
+/deploy/cloud/config/harness.env
+.env*
+!.env.example
+!**/.env.example
+
+# Editors and operating-system files
+.idea/
+.vscode/
+*.iml
+*.swp
+*.swo
+*~
+.DS_Store
+Thumbs.db
+
+# Vendored repositories: keep their source, but never their private Git data.
+vendor/**/.git/

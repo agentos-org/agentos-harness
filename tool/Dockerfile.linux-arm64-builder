@@ -1,0 +1,52 @@
+# Build the vendored Linux ARM64 engines inside Docker Desktop.
+# The source tree is mounted at /workspace at runtime; this image only carries
+# the Linux-native toolchain and system dependencies.
+
+FROM node:22-bookworm-slim
+
+ARG RUST_VERSION=1.95.0
+
+ENV DEBIAN_FRONTEND=noninteractive
+
+RUN apt-get update \
+    && apt-get -o Acquire::Retries=5 install --no-install-recommends -y \
+    bash \
+    build-essential \
+    ca-certificates \
+    clang \
+    cmake \
+    curl \
+    git \
+    libsqlite3-dev \
+    libssl-dev \
+    musl-tools \
+    pkg-config \
+    python3 \
+    rsync \
+    unzip \
+    xz-utils \
+  && rm -rf /var/lib/apt/lists/*
+
+RUN curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs \
+   | sh -s -- -y --profile minimal --default-toolchain "${RUST_VERSION}" \
+         --component clippy --component rustfmt --component rust-src \
+     && /root/.cargo/bin/rustup target add aarch64-unknown-linux-gnu
+
+RUN DART_VERSION="$(curl -fsSL https://storage.googleapis.com/dart-archive/channels/stable/release/latest/VERSION \
+      | sed -n 's/.*"version": "\([^"]*\)".*/\1/p')" \
+ && test -n "${DART_VERSION}" \
+ && curl -fL \
+    "https://storage.googleapis.com/dart-archive/channels/stable/release/${DART_VERSION}/sdk/dartsdk-linux-arm64-release.zip" \
+    -o /tmp/dart-sdk.zip \
+  && unzip -q /tmp/dart-sdk.zip -d /opt \
+  && rm /tmp/dart-sdk.zip
+
+RUN npm install --global pnpm@11.7.0
+
+RUN chmod a+rx /root \
+ && chmod -R a+rX /root/.cargo /root/.rustup
+
+ENV PATH="/opt/dart-sdk/bin:/root/.cargo/bin:${PATH}"
+WORKDIR /workspace
+
+ENTRYPOINT ["bash"]

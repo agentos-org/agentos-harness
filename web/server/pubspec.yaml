@@ -1,0 +1,18 @@
+name: agentos_harness_web_host
+description: Local Dart Host and durable persistence adapter for the AgentOS Harness web demo.
+publish_to: none
+
+environment:
+  sdk: ">=3.8.0 <4.0.0"
+
+dependencies:
+  agentos_harness:
+    path: ../..
+  crypto: ^3.0.7
+  http: ^1.6.0
+  opentool_dart: ^3.0.0
+  path: ^1.9.1
+  sqlite3: ^3.5.2
+
+dev_dependencies:
+  test: ^1.25.0

@@ -1,0 +1,116 @@
+{
+  "version": 3,
+  "valid": [
+    {
+      "kind": "session",
+      "version": 3,
+      "sessionId": "session-A",
+      "deviceId": "device-1",
+      "generation": 2,
+      "owner": {
+        "issuer": "https://issuer.example",
+        "userId": "user-A"
+      },
+      "expiresAt": "2030-01-01T00:00:00Z",
+      "auth": "0000000000000000000000000000000000000000000000000000000000000000"
+    },
+    {
+      "kind": "account",
+      "version": 3,
+      "deviceId": "device-1",
+      "generation": 2,
+      "remoteEnabled": true,
+      "owner": {
+        "issuer": "https://issuer.example",
+        "userId": "user-A"
+      },
+      "auth": "0000000000000000000000000000000000000000000000000000000000000000"
+    },
+    {
+      "kind": "delete",
+      "version": 3,
+      "sessionId": "session-A",
+      "auth": "0000000000000000000000000000000000000000000000000000000000000000"
+    },
+    {
+      "kind": "write",
+      "version": 3,
+      "commandId": "command-1",
+      "expectedRevision": 0,
+      "type": "submit_turn"
+    },
+    {
+      "kind": "write",
+      "version": 3,
+      "type": "revoke_authorization_grants",
+      "commandId": "revoke-grant",
+      "expectedRevision": 1,
+      "grantId": "grant-1"
+    },
+    {
+      "kind": "write",
+      "version": 3,
+      "type": "revoke_authorization_grants",
+      "commandId": "revoke-thread-grants",
+      "expectedRevision": 2
+    },
+    {
+      "kind": "write",
+      "version": 3,
+      "type": "resolve_approval",
+      "commandId": "remember-approval",
+      "expectedRevision": 3,
+      "targetRunId": "run-1",
+      "callId": "call-1",
+      "approved": true,
+      "bindingHash": "approval-binding",
+      "rememberForThread": true
+    }
+  ],
+  "invalid": [
+    {
+      "kind": "session",
+      "version": 3,
+      "sessionId": "session-A",
+      "deviceId": "device-1",
+      "generation": 2,
+      "owner": {
+        "issuer": "https://issuer.example",
+        "userId": ""
+      },
+      "expiresAt": "2030-01-01T00:00:00Z",
+      "auth": "0000000000000000000000000000000000000000000000000000000000000000"
+    },
+    {
+      "kind": "account",
+      "version": 3,
+      "deviceId": "device-1",
+      "generation": -1,
+      "remoteEnabled": true,
+      "owner": null,
+      "auth": "0000000000000000000000000000000000000000000000000000000000000000"
+    },
+    {
+      "kind": "write",
+      "version": 3,
+      "commandId": "command-1",
+      "expectedRevision": -1
+    },
+    {
+      "kind": "delete",
+      "version": 3,
+      "sessionId": "session-A"
+    },
+    {
+      "kind": "write",
+      "version": 3,
+      "type": "stop_turn",
+      "commandId": "command-2",
+      "expectedRevision": 0,
+      "owner": {
+        "issuer": "https://issuer.example",
+        "userId": "user-A"
+      }
+    }
+  ]
+}

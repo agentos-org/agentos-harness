@@ -1,0 +1,80 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://agent-os.net/contracts/remote-harness/v3",
+  "title": "Remote Harness identity and write contract v3",
+  "type": "object",
+  "oneOf": [
+    { "$ref": "#/$defs/session" },
+    { "$ref": "#/$defs/account" },
+    { "$ref": "#/$defs/delete" },
+    { "$ref": "#/$defs/write" }
+  ],
+  "$defs": {
+    "owner": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["issuer", "userId"],
+      "properties": {
+        "issuer": { "type": "string", "minLength": 1 },
+        "userId": { "type": "string", "minLength": 1 }
+      }
+    },
+    "session": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["kind", "version", "auth", "sessionId", "deviceId", "generation", "owner", "expiresAt"],
+      "properties": {
+        "kind": { "const": "session" },
+        "version": { "const": 3 },
+        "auth": { "type": "string", "pattern": "^[0-9a-fA-F]{64,}$" },
+        "sessionId": { "type": "string", "minLength": 1 },
+        "deviceId": { "type": "string", "minLength": 1 },
+        "generation": { "type": "integer", "minimum": 0 },
+        "owner": { "$ref": "#/$defs/owner" },
+        "expiresAt": { "type": "string", "format": "date-time" }
+      }
+    },
+    "account": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["kind", "version", "auth", "deviceId", "generation", "remoteEnabled", "owner"],
+      "properties": {
+        "kind": { "const": "account" },
+        "version": { "const": 3 },
+        "auth": { "type": "string", "pattern": "^[0-9a-fA-F]{64,}$" },
+        "deviceId": { "type": "string", "minLength": 1 },
+        "generation": { "type": "integer", "minimum": 0 },
+        "remoteEnabled": { "type": "boolean" },
+        "owner": { "anyOf": [{ "$ref": "#/$defs/owner" }, { "type": "null" }] }
+      }
+    },
+    "delete": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["kind", "version", "auth", "sessionId"],
+      "properties": {
+        "kind": { "const": "delete" },
+        "version": { "const": 3 },
+        "auth": { "type": "string", "pattern": "^[0-9a-fA-F]{64,}$" },
+        "sessionId": { "type": "string", "minLength": 1 }
+      }
+    },
+    "write": {
+      "type": "object",
+      "additionalProperties": true,
+      "required": ["kind", "version", "type", "commandId", "expectedRevision"],
+      "properties": {
+        "kind": { "const": "write" },
+        "version": { "const": 3 },
+        "type": { "type": "string", "minLength": 1 },
+        "commandId": { "type": "string", "minLength": 1 },
+        "expectedRevision": { "type": "integer", "minimum": 0 },
+        "owner": false,
+        "actorId": false,
+        "baseUrl": false,
+        "apiKey": false,
+        "credentialRef": false
+      }
+    }
+  }
+}

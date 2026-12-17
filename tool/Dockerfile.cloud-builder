@@ -1,0 +1,41 @@
+FROM rust:1.99.1-slim-bookworm AS rust
+FROM node:24.22.3-bookworm AS node
+FROM ubuntu:24.04
+
+COPY --from=node /usr/local/ /usr/local/
+COPY --from=node /etc/ssl/certs/ /etc/ssl/certs/
+
+ARG APT_MIRROR
+RUN sed -i -E "s@https?://(ports\.ubuntu\.com/ubuntu-ports/?|archive\.ubuntu\.com/ubuntu/?|security\.ubuntu\.com/ubuntu/?)@${APT_MIRROR}@g" /etc/apt/sources.list.d/ubuntu.sources \
+    && apt-get -o Acquire::Retries=3 -o Acquire::http::Timeout=60 -o Acquire::https::Timeout=60 update \
+    && DEBIAN_FRONTEND=noninteractive apt-get -o Acquire::Retries=3 -o Acquire::http::Timeout=60 -o Acquire::https::Timeout=60 install -y --no-install-recommends \
+        build-essential ca-certificates clang cmake curl git git-lfs \
+        libatomic1 libclang-dev libsqlite3-dev libssl-dev ninja-build pkg-config \
+        protobuf-compiler python3 rsync unzip xz-utils \
+    && rm -rf /var/lib/apt/lists/*
+
+COPY --from=rust /usr/local/rustup/ /usr/local/rustup/
+COPY --from=rust /usr/local/cargo/bin/ /usr/local/cargo/bin/
+ENV RUSTUP_HOME=/usr/local/rustup PATH="/usr/local/cargo/bin:$PATH"
+
+ARG TARGETARCH
+ARG DART_VERSION=3.13.5
+ARG DART_ARCHIVE_BASE
+RUN case "$TARGETARCH" in \
+      arm64) dart_arch=arm64 ;; \
+      amd64) dart_arch=x64 ;; \
+      *) echo "Unsupported Dart architecture: $TARGETARCH" >&2; exit 1 ;; \
+    esac \
+    && curl -fsSL --retry 3 \
+      "$DART_ARCHIVE_BASE/channels/stable/release/$DART_VERSION/sdk/dartsdk-linux-$dart_arch-release.zip" \
+      -o /tmp/dart-sdk.zip \
+    && unzip -q /tmp/dart-sdk.zip -d /opt \
+    && rm /tmp/dart-sdk.zip
+
+ENV PATH="/opt/dart-sdk/bin:$PATH"
+
+# Keep npm registry and pnpm changes from invalidating the Dart SDK layer.
+ARG PNPM_VERSION
+ARG NPM_REGISTRY
+RUN corepack enable pnpm \
+    && COREPACK_NPM_REGISTRY="$NPM_REGISTRY" corepack install --global "pnpm@$PNPM_VERSION"

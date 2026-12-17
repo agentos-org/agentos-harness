@@ -1,0 +1,5 @@
+# The standalone WebUI only needs Vite's native esbuild binary during install.
+allowBuilds:
+  esbuild: true
+minimumReleaseAgeExclude:
+  - agentos-sdk-ts@5.0.0

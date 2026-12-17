@@ -1,0 +1,15 @@
+[submodule "vendor/codex"]
+	path = vendor/codex
+	url = https://github.com/openai/codex.git
+	branch = main
+	shallow = true
+[submodule "vendor/codex-relay"]
+	path = vendor/codex-relay
+	url = https://github.com/MetaFARS/codex-relay.git
+	branch = master
+	shallow = true
+[submodule "vendor/deepseek-harness"]
+	path = vendor/deepseek-harness
+	url = https://github.com/deepseek-ai/deepseek-harness.git
+	branch = master
+	shallow = true

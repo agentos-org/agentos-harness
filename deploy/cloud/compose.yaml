@@ -1,0 +1,19 @@
+services:
+  harness:
+    image: node:24-trixie-slim
+    init: true
+    restart: unless-stopped
+    ports:
+      - "9540:9540"
+    environment:
+      HARNESS_HOST: "127.0.0.1"
+      HARNESS_PORT: "0"
+      HARNESS_CLOUD_HOST: "127.0.0.1"
+      HARNESS_STATIC_ROOT: /opt/harness/agentos-bundle/ui
+      HARNESS_STATIC_PREFIX: /apps/harness/
+    volumes:
+      - ./config:/etc/harness:ro
+      - ./release:/opt/harness:ro
+      - ./data:/var/lib/harness
+    working_dir: /opt/harness/agentos-bundle/server/bundle
+    entrypoint: ["bash", "/etc/harness/start-harness.sh"]

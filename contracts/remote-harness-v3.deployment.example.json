@@ -1,0 +1,38 @@
+{
+  "version": 3,
+  "providerUser": "root",
+  "harnessUser": "root",
+  "harnessEnvironment": {
+    "HARNESS_HOST": "127.0.0.1",
+    "HARNESS_PORT": "10080",
+    "HARNESS_STATIC_ROOT": "/opt/agentos/harness/ui",
+    "HARNESS_STATIC_PREFIX": "/apps/harness/",
+    "HARNESS_REMOTE_PORT": "10081",
+    "HARNESS_BEARER_TOKEN_FILE": "/var/lib/agentos/harness-private/local-bearer.token",
+    "HARNESS_DB_PATH": "/var/lib/agentos/harness-private/harness.sqlite3",
+    "HARNESS_REMOTE_SOCKET": "/var/lib/agentos/harness-private/control.sock",
+    "HARNESS_REMOTE_LEDGER_PATH": "/var/lib/agentos/harness-private/remote-ledger.json",
+    "HARNESS_REMOTE_SIGNING_KEYS_FILE": "/var/lib/agentos/harness-private/gateway-public-keys.json",
+    "HARNESS_REMOTE_IPC_KEY_FILE": "/var/lib/agentos/harness-private/ipc-key.hex"
+  },
+  "providerEnvironment": {
+    "HARNESS_REMOTE_SOCKET": "/var/lib/agentos/harness-private/control.sock",
+    "HARNESS_REMOTE_IPC_KEY_FILE": "/var/lib/agentos/harness-private/ipc-key.hex"
+  },
+  "providerHarnessUpstream": "http://127.0.0.1:10081",
+  "bundleUiLayout": {"web": "ui/index.html"},
+  "directoryMode": "0700",
+  "socketMode": "0600",
+  "ipcKeyFileMode": "0600",
+  "localBearerTokenFileMode": "0600",
+  "ipcKeyFormat": "hex encoding of at least 32 random bytes; generate per installation",
+  "signingKeysFileFormat": {
+    "version": 1,
+    "keys": [
+      {
+        "keyId": "gateway-test",
+        "publicKey": "base64url-of-32-byte-Ed25519-public-key"
+      }
+    ]
+  }
+}
