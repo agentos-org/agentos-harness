@@ -60,7 +60,7 @@ abstract interface class PendingCommandThreads {
 }
 
 /// A command claimed by one worker for a bounded period. The command remains
-/// durable until [LeasedCommandQueue.ack] succeeds, so a crashed worker does
+/// durable until [LeasedCommandQueue.ackClaim] succeeds, so a crashed worker does
 /// not silently lose work.
 final class CommandClaim {
   final HarnessCommand command;

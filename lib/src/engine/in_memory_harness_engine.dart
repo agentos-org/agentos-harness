@@ -1069,13 +1069,15 @@ final class InMemoryHarnessEngine
         : chatListMetadata(
             transcript: thread.transcript,
             turnInputs: thread.turns.values
-                .where((turn) => turn.status != TurnStatus.superseded &&
-                    !thread.supersededTurnIds.contains(turn.turnId))
+                .where(
+                  (turn) =>
+                      turn.status != TurnStatus.superseded &&
+                      !thread.supersededTurnIds.contains(turn.turnId),
+                )
                 .map((turn) => turn.inputMessage.content),
-            runs: thread.runs.values.map((run) => (
-              createdAt: run.createdAt,
-              messages: run.messages,
-            )),
+            runs: thread.runs.values.map(
+              (run) => (createdAt: run.createdAt, messages: run.messages),
+            ),
             fallback: thread.updatedAt,
           );
     if (summaryOnly) {
@@ -3244,8 +3246,9 @@ final class InMemoryHarnessEngine
     };
     for (final id in artifactIds.toList().reversed.take(3)) {
       final artifact = await contextArtifactStore.get(id);
-      if (artifact?.metadata['kind'] == 'context_summary')
+      if (artifact?.metadata['kind'] == 'context_summary') {
         summaries.add(artifact!.content);
+      }
     }
     final tools = (await toolCatalog.snapshot()).tools;
     final disabled = await disabledToolIdsProvider?.call() ?? <String>{};
@@ -3436,9 +3439,15 @@ final class InMemoryHarnessEngine
     final routeOptions = {...?run.config.providerOptions};
     final catalog = routeOptions['modelKitCapabilities'];
     if (catalog is Map && catalog.containsKey('maxOutputTokens')) {
-      routeOptions['modelKitCapabilities'] = Map.of(catalog)..remove('maxOutputTokens');
+      routeOptions['modelKitCapabilities'] = Map.of(catalog)
+        ..remove('maxOutputTokens');
     }
-    final routeOutput = decision ? 512 : min(512, min(run.config.maxTokens, run.effectiveLimits.maxOutputTokens));
+    final routeOutput = decision
+        ? 512
+        : min(
+            512,
+            min(run.config.maxTokens, run.effectiveLimits.maxOutputTokens),
+          );
     final routeKey = decision
         ? '${run.runId}:skill-route:decision:${selected!.modelId}:$fingerprint'
         : '${run.runId}:skill-route:$fingerprint';
@@ -3461,7 +3470,9 @@ final class InMemoryHarnessEngine
         threadId: thread.threadId,
         turnId: run.turn.turnId,
         runId: run.runId,
-        idempotencyKey: routeOutput == 512 ? routeKey : '$routeKey:output:$routeOutput',
+        idempotencyKey: routeOutput == 512
+            ? routeKey
+            : '$routeKey:output:$routeOutput',
         runLeaseId: run.runLease?.leaseId,
         messages: messages,
         llmConfig: config,
@@ -3524,8 +3535,9 @@ final class InMemoryHarnessEngine
       rethrow;
     } catch (_) {
       if (routing['automaticReferences'] is! List ||
-          (routing['automaticReferences'] as List).isEmpty)
+          (routing['automaticReferences'] as List).isEmpty) {
         rethrow;
+      }
       activation = await resolve(
         SkillSelectionSpec(
           required: selection.required,
@@ -3584,12 +3596,14 @@ final class InMemoryHarnessEngine
     Map<String, Object?> state,
   ) async {
     if (!_automaticSkillsEnabled(run) &&
-        run.skillActivation?.routing['mode'] == 'disabled')
+        run.skillActivation?.routing['mode'] == 'disabled') {
       return;
+    }
     // Turns with no automatic selection retain their explicit activation.
     if (!run.turn.skillSelection.autoSelect &&
-        run.turn.skillSelection.hasIntent)
+        run.turn.skillSelection.hasIntent) {
       return;
+    }
     final routed = await _routeSkillSelection(
       thread,
       run,
@@ -3600,8 +3614,9 @@ final class InMemoryHarnessEngine
     );
     if (run.skillActivation?.routing['fingerprint'] ==
             routed.$2['fingerprint'] &&
-        run.skillActivation?.routing['mode'] == routed.$2['mode'])
+        run.skillActivation?.routing['mode'] == routed.$2['mode']) {
       return;
+    }
     final next = await _resolveRoutedActivation(
       run,
       routed.$1,
@@ -4449,7 +4464,7 @@ final class InMemoryHarnessEngine
       final body = _executeRunBody(thread, run).whenComplete(() {
         bodyCompleted = true;
       });
-      final deadline = clock.delay(remaining).then((_) async {
+      Future<void> onDeadline() async {
         if (bodyCompleted || run.finalized) return;
         if (continuous &&
             (totalRemaining == null || segmentRemaining < totalRemaining)) {
@@ -4459,8 +4474,16 @@ final class InMemoryHarnessEngine
           return;
         }
         await _timeoutRun(thread, run, totalBudget: continuous);
-      });
-      await Future.any<void>(<Future<void>>[body, deadline]);
+      }
+
+      if (clock is SystemHarnessClock) {
+        // Future.timeout cancels its timer when the run finishes early. A
+        // pending Future.delayed would keep a CLI alive until the deadline.
+        await body.timeout(remaining, onTimeout: onDeadline);
+      } else {
+        final deadline = clock.delay(remaining).then((_) => onDeadline());
+        await Future.any<void>(<Future<void>>[body, deadline]);
+      }
       if (!bodyCompleted && !run.finalized) await body;
     } catch (error) {
       if (run.finalized) {
@@ -6882,8 +6905,9 @@ final class InMemoryHarnessEngine
     for (final run in thread.runs.values.toList().reversed) {
       if (!run.finalized &&
           run.status == RunStatus.paused &&
-          !run.control.cancelRequested)
+          !run.control.cancelRequested) {
         return run;
+      }
     }
     return null;
   }
@@ -9588,7 +9612,8 @@ final class InMemoryHarnessEngine
         config: checkpointRun.config,
         configVersion: checkpointRun.configVersion,
         result: Completer<HarnessResult>(),
-        createdAt: checkpointRun.summary?.createdAt ??
+        createdAt:
+            checkpointRun.summary?.createdAt ??
             checkpointRun.summary?.startedAt ??
             restoredCheckpoint.savedAt,
         startedAt:

@@ -305,12 +305,12 @@ final class IndexedSkillSelector implements SkillSelector {
   }
 
   Iterable<String> _terms(String value) sync* {
-    yield* RegExp(
-      r'[a-z0-9]+',
-    ).allMatches(value.toLowerCase()).map((match) => match.group(0)!);
-    yield* RegExp(
-      r'[\u4e00-\u9fff]',
-    ).allMatches(value).map((match) => match.group(0)!);
+    yield* RegExp(r'[a-z0-9]+')
+        .allMatches(value.toLowerCase())
+        .map((match) => match.group(0)!);
+    yield* RegExp(r'[\u4e00-\u9fff]')
+        .allMatches(value)
+        .map((match) => match.group(0)!);
   }
 }
 

@@ -15,14 +15,14 @@ import 'package:opentool_dart/opentool_client.dart';
 ///   DartOpenAIModelExecutor
 ///     -> OpenAI-compatible model endpoint
 ///
-/// The default values target the local LM Studio setup discussed for this
-/// project. Override them with OPENAI_BASE_URL, OPENAI_MODEL, and
+/// The default values target a model server running on localhost.
+/// Override them with OPENAI_BASE_URL, OPENAI_MODEL, and
 /// OPENAI_API_KEY when needed. Model deltas are enabled by default; set
 /// OPENAI_STREAM=false to use one completed model response. This example uses
 /// no OpenTool functions so it only needs the model endpoint to be available.
 Future<void> main() async {
   final modelBaseUrl =
-      Platform.environment['OPENAI_BASE_URL'] ?? 'http://192.168.2.103:1234';
+      Platform.environment['OPENAI_BASE_URL'] ?? 'http://127.0.0.1:1234';
   final modelName = Platform.environment['OPENAI_MODEL'] ?? 'qwen3.5-4b';
   final modelApiKey = Platform.environment['OPENAI_API_KEY'];
   final streamResponses =
@@ -76,7 +76,6 @@ Future<void> main() async {
         llmConfig: LLMConfig(
           provider: 'openai-compatible',
           baseUrl: modelBaseUrl,
-          apiKey: modelApiKey,
           model: modelName,
           // qwen3.5 may spend part of the completion budget on reasoning;
           // leave enough room for its final assistant content.

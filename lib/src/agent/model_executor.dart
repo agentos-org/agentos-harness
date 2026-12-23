@@ -44,7 +44,7 @@ final class ModelRequest {
   ///
   /// Most model adapters only return function calls to [HarnessAgentLoop],
   /// which applies this policy itself. Adapters that let a provider execute a
-  /// tool during [complete] (for example Codex `dynamicTools`) use these
+  /// tool during [ModelExecutor.complete] (for example Codex `dynamicTools`) use these
   /// fields to preserve the same authorization boundary.
   final ToolPolicy toolPolicy;
   final Future<bool> Function(ToolDefinition tool, FunctionCall functionCall)?

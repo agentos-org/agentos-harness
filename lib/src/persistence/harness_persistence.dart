@@ -242,8 +242,9 @@ abstract interface class HarnessCheckpointMigrator {
   Future<HarnessCheckpoint> migrateCheckpoint(HarnessCheckpoint checkpoint);
 }
 
-typedef HarnessCheckpointMigrationCallback =
-    Future<HarnessCheckpoint> Function(HarnessCheckpoint checkpoint);
+typedef HarnessCheckpointMigrationCallback = Future<HarnessCheckpoint> Function(
+  HarnessCheckpoint checkpoint,
+);
 
 /// One explicit, monotonic checkpoint schema migration.
 final class HarnessCheckpointMigration {
@@ -260,9 +261,9 @@ final class HarnessCheckpointMigration {
 
 /// Validates and applies a contiguous chain of checkpoint migrations.
 ///
-/// A migration must advance exactly from its declared [fromVersion] to
-/// [toVersion]. The chain never guesses how to upgrade a missing version and
-/// therefore fails closed when a deployment skips a required migration.
+/// Each step advances from [HarnessCheckpointMigration.fromVersion] to
+/// [HarnessCheckpointMigration.toVersion]. The chain rejects upgrades when
+/// a required migration is missing.
 final class HarnessCheckpointMigrationChain
     implements HarnessCheckpointMigrator {
   final int targetVersion;

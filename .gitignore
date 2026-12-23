@@ -4,8 +4,11 @@
 .pub/
 build/
 coverage/
+.build/
+doc/api/
+pubspec_overrides.yaml
 
-# This is an application/service repository, so dependency lockfiles are kept.
+# Keep lockfiles in Git for the service builds. The published library excludes them.
 
 # Node.js / pnpm
 node_modules/

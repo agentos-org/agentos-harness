@@ -8,7 +8,7 @@ import 'package:agentos_harness/agentos_harness_native.dart';
 /// behavior can be checked independently from the HTTP/SSE edge.
 Future<void> main() async {
   final modelBaseUrl =
-      Platform.environment['OPENAI_BASE_URL'] ?? 'http://192.168.2.103:1234';
+      Platform.environment['OPENAI_BASE_URL'] ?? 'http://127.0.0.1:1234';
   final modelName = Platform.environment['OPENAI_MODEL'] ?? 'qwen3.5-4b';
   final modelApiKey = Platform.environment['OPENAI_API_KEY'];
   final executor = DartOpenAIModelExecutor(
@@ -28,7 +28,6 @@ Future<void> main() async {
       llmConfig: LLMConfig(
         provider: 'openai-compatible',
         baseUrl: modelBaseUrl,
-        apiKey: modelApiKey,
         model: modelName,
         maxTokens: 512,
         contextWindowSize: 4096,

@@ -5,6 +5,40 @@ import 'package:opentool_dart/opentool_client.dart';
 import 'package:test/test.dart';
 
 void main() {
+  test('a completed run releases its system deadline timer', () async {
+    final timers = <Timer>[];
+    await runZoned(
+      () async {
+        final tools = CallbackToolProvider(const []);
+        final engine = InMemoryHarnessEngine(
+          modelExecutor: _CapturingModelExecutor(),
+          toolCatalog: tools,
+          toolRouter: tools,
+        );
+        try {
+          final run = await engine.start(
+            HarnessRequest(
+              requestId: 'timer-cleanup',
+              goal: 'Hello',
+              llmConfig: LLMConfig(model: 'test-model'),
+            ),
+          );
+          expect((await run.result).output, 'hello');
+        } finally {
+          await engine.dispose();
+        }
+      },
+      zoneSpecification: ZoneSpecification(
+        createTimer: (self, parent, zone, duration, callback) {
+          final timer = parent.createTimer(zone, duration, callback);
+          if (duration > const Duration(minutes: 20)) timers.add(timer);
+          return timer;
+        },
+      ),
+    );
+    expect(timers.where((timer) => timer.isActive), isEmpty);
+  });
+
   test('thread snapshots expose each chat model without credentials', () async {
     final engine = InMemoryHarnessEngine(
       modelExecutor: _CapturingModelExecutor(),

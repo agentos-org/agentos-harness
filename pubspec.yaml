@@ -1,7 +1,14 @@
 name: agentos_harness
-description: A Dart agent harness runtime built around OpenTool contracts.
+description: A Dart runtime for AI agents with model routing, OpenTool integration, resumable runs, and HTTP clients and servers with streaming events.
 version: 0.1.0
-publish_to: none
+repository: https://github.com/agentos-org/agentos-harness
+issue_tracker: https://github.com/agentos-org/agentos-harness/issues
+topics:
+  - ai
+  - agents
+  - llm
+  - opentool
+  - sse
 
 environment:
   sdk: ">=3.13.0 <4.0.0"

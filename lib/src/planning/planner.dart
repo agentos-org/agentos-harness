@@ -522,8 +522,7 @@ final class LLMPlanner implements AdaptiveHarnessPlanner {
   String _buildPrompt(PlanningRequest request) {
     final payload = <String, Object?>{
       ..._planningPayload(request),
-      'output':
-          'Return {"plan":null} for a simple goal, otherwise return a plan object.',
+      'output': 'Return {"plan":null} for a simple goal, otherwise return a plan object.',
     };
     return _bound(jsonEncode(payload));
   }

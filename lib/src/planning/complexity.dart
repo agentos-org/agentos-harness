@@ -355,9 +355,9 @@ final class HeuristicComplexityPolicy implements ComplexityPolicy {
       r'\b(and then|then|after|before|first|next|finally|compare|versus|vs|step[- ]by[- ]step|multi[- ]step)\b',
       caseSensitive: false,
     ).allMatches(lowerGoal).length;
-    final chineseConnectors = RegExp(
-      r'(然后|接着|之后|之前|最后|比较|对比|分别|并且|同时|多步骤)',
-    ).allMatches(goal).length;
+    final chineseConnectors = RegExp(r'(然后|接着|之后|之前|最后|比较|对比|分别|并且|同时|多步骤)')
+        .allMatches(goal)
+        .length;
     final connectors = connectorMatches + chineseConnectors;
     if (connectors > 0) {
       score += connectors.clamp(1, 3);

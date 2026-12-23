@@ -563,9 +563,8 @@ final class SemanticContextManager implements ContextManager {
     }
     if (candidates.isEmpty) return null;
     candidates.sort((left, right) {
-      final version = _intValue(
-        left.metadata['summaryVersion'],
-      ).compareTo(_intValue(right.metadata['summaryVersion']));
+      final version = _intValue(left.metadata['summaryVersion'])
+          .compareTo(_intValue(right.metadata['summaryVersion']));
       return version == 0 ? left.createdAt.compareTo(right.createdAt) : version;
     });
     return candidates.last;

@@ -220,6 +220,7 @@ abstract interface class HarnessEngine {
 final class HarnessThreadSnapshot {
   final String? modelId;
   final String? preview;
+
   /// Recency for the chat list, independent of background checkpoint writes.
   final DateTime? chatActivityAt;
   static const currentSchemaVersion = 1;

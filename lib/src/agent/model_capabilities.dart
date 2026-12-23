@@ -121,8 +121,9 @@ abstract interface class ModelCapabilityResolver {
   Future<ModelCapabilities> resolve(LLMConfig config);
 }
 
-typedef ModelCapabilityLookup =
-    Future<ModelCapabilities> Function(LLMConfig config);
+typedef ModelCapabilityLookup = Future<ModelCapabilities> Function(
+  LLMConfig config,
+);
 
 final class CallbackModelCapabilityResolver implements ModelCapabilityResolver {
   final ModelCapabilityLookup callback;

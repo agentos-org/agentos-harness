@@ -12,8 +12,7 @@ typedef ShutdownSignalWatcher = Stream<ProcessSignal> Function();
 /// right after it started listening. Windows also has no graceful SIGTERM:
 /// `Process.kill(ProcessSignal.sigterm)` terminates the process outright, so
 /// there is nothing to listen for.
-List<ProcessSignal> shutdownSignalsFor({required bool isWindows}) =>
-    isWindows
+List<ProcessSignal> shutdownSignalsFor({required bool isWindows}) => isWindows
     ? const <ProcessSignal>[ProcessSignal.sigint]
     : const <ProcessSignal>[ProcessSignal.sigint, ProcessSignal.sigterm];
 
@@ -30,9 +29,8 @@ Future<void> waitForShutdownSignal({
   final warn = onWarning ?? stderr.writeln;
   final signalWatchers =
       watchers ??
-      shutdownSignalsFor(
-        isWindows: Platform.isWindows,
-      ).map<ShutdownSignalWatcher>((signal) => signal.watch);
+      shutdownSignalsFor(isWindows: Platform.isWindows)
+          .map<ShutdownSignalWatcher>((signal) => signal.watch);
 
   final received = Completer<void>();
   final subscriptions = <StreamSubscription<ProcessSignal>>[];

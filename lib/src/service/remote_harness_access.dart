@@ -310,9 +310,8 @@ final class RemoteHarnessAccess {
         final deviceId = _nonEmpty(value['deviceId'], 'deviceId');
         final generation = _nonNegative(value['generation'], 'generation');
         final owner = RemoteOwner.fromJson(value['owner']);
-        final expiresAt = DateTime.tryParse(
-          value['expiresAt'] as String? ?? '',
-        )?.toUtc();
+        final expiresAt = DateTime.tryParse(value['expiresAt'] as String? ?? '')
+            ?.toUtc();
         final now = DateTime.now().toUtc();
         if (expiresAt == null ||
             !expiresAt.isAfter(now) ||
@@ -544,7 +543,10 @@ final class RemoteHarnessAccess {
       await registration;
       return _write(identity, threadId, payload, submit, bindRunId);
     });
-    final tail = result.then<void>((_) {}, onError: (Object _, StackTrace __) {});
+    final tail = result.then<void>(
+      (_) {},
+      onError: (Object _, StackTrace __) {},
+    );
     _threadWriteTails[threadId] = tail;
     try {
       return await result;
@@ -620,7 +622,10 @@ final class RemoteHarnessAccess {
         }
         _runGenerations[bindRunId] = identity.generation;
       }
-      commands[commandId] = <String, Object?>{'digest': digest, 'pending': true};
+      commands[commandId] = <String, Object?>{
+        'digest': digest,
+        'pending': true,
+      };
       _threads[threadId] = thread;
       await _persist();
       return (receipt: null, envelope: envelope);
@@ -628,7 +633,8 @@ final class RemoteHarnessAccess {
     if (reservation.receipt case final previous?) return previous;
     if (identity != null && !isActive(identity)) {
       await _withLedger(() async {
-        final commands = _threads[threadId]!['commands'] as Map<String, Object?>;
+        final commands =
+            _threads[threadId]!['commands'] as Map<String, Object?>;
         commands.remove(reservation.envelope.commandId);
         await _persist();
       });

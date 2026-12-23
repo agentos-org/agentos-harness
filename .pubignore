@@ -1,0 +1,25 @@
+# Ship the library, runnable examples and package documentation only.
+/*
+!/pubspec.yaml
+!/LICENSE
+!/README.md
+!/README-zh_CN.md
+!/CHANGELOG.md
+!/analysis_options.yaml
+!/lib/
+!/example/
+
+# Nested development files are excluded even inside lib/ and example/.
+.dart_tool/
+.build/
+build/
+coverage/
+.env*
+*.log
+*.pem
+*.key
+*.sqlite*
+*.db
+.DS_Store
+pubspec.lock
+pubspec_overrides.yaml

@@ -431,7 +431,8 @@ final class ModelExecutionCoordinator
               // Old checkpoints can retain the pre-retry key after truncation.
               // Preserve that completed receipt and identify the new input.
               currentRequest = currentRequest.copyWith(
-                idempotencyKey: '${previous.idempotencyKey}:output-limit-recovery:${pending.requestHash}',
+                idempotencyKey:
+                    '${previous.idempotencyKey}:output-limit-recovery:${pending.requestHash}',
               );
               pending = pendingFor(currentRequest);
               continue;

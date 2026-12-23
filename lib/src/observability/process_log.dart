@@ -111,12 +111,16 @@ final class HarnessProcessLogTextFormatter {
 }
 
 /// Allows an application to localize or customize the process log text.
-typedef HarnessProcessLogMessageBuilder =
-    String Function(String type, String lifecycle, Map<String, Object?> data);
+typedef HarnessProcessLogMessageBuilder = String Function(
+  String type,
+  String lifecycle,
+  Map<String, Object?> data,
+);
 
 /// Sink used by an Engine or a process-log stream consumer.
-typedef HarnessProcessLogSink =
-    FutureOr<void> Function(HarnessProcessLogEntry entry);
+typedef HarnessProcessLogSink = FutureOr<void> Function(
+  HarnessProcessLogEntry entry,
+);
 
 /// Converts structured Harness events into concise process log entries.
 ///
@@ -301,8 +305,9 @@ final class HarnessProcessLogFormatter {
       'step.failed' =>
         'Step failed${_suffix(reason ?? _string(data['stepId']))}',
       'agent.chunk' => switch (lifecycle) {
-        'started' => 'Model request started${_suffix(model, prefix: 'model=')}'
-            '${_suffix(_string(data['attemptId']), prefix: 'id=')}',
+        'started' =>
+          'Model request started${_suffix(model, prefix: 'model=')}'
+              '${_suffix(_string(data['attemptId']), prefix: 'id=')}',
         'delta' => _modelDeltaMessage(data),
         'completed' =>
           'Model response completed'
@@ -480,9 +485,8 @@ extension HarnessProcessLogRemoteStream on Stream<HarnessEventDto> {
   Stream<HarnessProcessLogEntry> asHarnessProcessLogs({
     HarnessProcessLogFormatter formatter = const HarnessProcessLogFormatter(),
   }) {
-    return HarnessProcessLogProjector(
-      formatter: formatter,
-    ).projectRemoteStream(this);
+    return HarnessProcessLogProjector(formatter: formatter)
+        .projectRemoteStream(this);
   }
 }
 

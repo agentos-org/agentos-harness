@@ -8,11 +8,10 @@ import '../tools/tool_catalog.dart';
 final _tokenRandom = Random.secure();
 
 /// Executes one raw MCP tool name on behalf of the DeepSeek ACP session.
-typedef DeepSeekMcpToolCall =
-    Future<DeepSeekMcpToolResult> Function(
-      String rawName,
-      Map<String, Object?> arguments,
-    );
+typedef DeepSeekMcpToolCall = Future<DeepSeekMcpToolResult> Function(
+  String rawName,
+  Map<String, Object?> arguments,
+);
 
 /// The provider-neutral result returned by an AgentOS MCP tool bridge.
 final class DeepSeekMcpToolResult {

@@ -558,8 +558,8 @@ final class HarnessRunHandle {
     required this.runId,
     required this.events,
     required this.result,
-    required Future<void> Function() cancel,
-  }) : _cancel = cancel;
+    required this._cancel,
+  });
 
   Future<void> cancel() => _cancel();
 }

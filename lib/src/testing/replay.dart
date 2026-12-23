@@ -101,9 +101,9 @@ final class HarnessReplayBundle {
         : await toolReceiptStore.listReceipts(runId: runId);
     final events = threadId == null || persistence == null
         ? const <HarnessEvent>[]
-        : (await persistence.readEvents(
-            threadId,
-          )).where((event) => event.runId == runId).toList(growable: false);
+        : (await persistence.readEvents(threadId))
+              .where((event) => event.runId == runId)
+              .toList(growable: false);
     return HarnessReplayBundle(
       bundleId: bundleId,
       runId: runId,
@@ -176,7 +176,7 @@ final class HarnessReplayBundle {
 /// Replays completed model receipts without contacting a provider.
 ///
 /// The request must have the same Harness correlation fields and payload as
-/// the recorded call because the receipt's [requestHash] is the replay key.
+/// the recorded call because the receipt's [ModelCallReceipt.requestHash] is the replay key.
 /// This makes accidental cross-run or cross-model playback fail closed.
 final class ReplayModelExecutor implements ModelExecutor {
   final Map<String, ModelResponse> _responsesByRequestHash;

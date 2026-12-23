@@ -113,9 +113,8 @@ final class CodexAppServerClient {
 
   CodexAppServerClient({
     CodexAppServerOptions? options,
-    CodexServerRequestHandler? serverRequestHandler,
-  }) : options = options ?? CodexAppServerOptions.fromEnvironment(),
-       _serverRequestHandler = serverRequestHandler;
+    this._serverRequestHandler,
+  }) : options = options ?? CodexAppServerOptions.fromEnvironment();
 
   /// Receives requests initiated by Codex, such as `item/tool/call`.
   set serverRequestHandler(CodexServerRequestHandler? handler) {

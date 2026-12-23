@@ -154,7 +154,8 @@ Future<PreparedVisionImage> _prepareVisionBytes(
   if (mime == null) throw const FormatException('Unsupported image format');
   final dimensions = _dimensions(bytes, mime);
   if (dimensions != null) _checkDimensions(dimensions.$1, dimensions.$2);
-  final cannotResize = mime == 'image/gif' ||
+  final cannotResize =
+      mime == 'image/gif' ||
       mime == 'image/webp' ||
       (mime == 'image/png' && _isAnimatedPng(bytes));
   if (bytes.length <= visionDirectImageBytes ||

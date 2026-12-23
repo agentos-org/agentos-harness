@@ -286,10 +286,10 @@ final class AgentOSToolkitClient
         path.dirname(candidate) == path.join(home, 'Downloads')) {
       final folder = RegExp.escape(path.basename(candidate));
       final namedDownload = RegExp(
-        r'(?:下载文件夹|Downloads)\s*(?:中|里|下)[，,、\s]*(?:有\s*)?(?:一个\s*)?' +
-            r'''[`"“']?''' +
-            folder +
-            r'''[`"”']?\s*(?:子)?(?:文件夹|目录)''',
+        r'(?:下载文件夹|Downloads)\s*(?:中|里|下)[，,、\s]*(?:有\s*)?(?:一个\s*)?'
+        r'''[`"“']?'''
+        '$folder'
+        r'''[`"”']?\s*(?:子)?(?:文件夹|目录)''',
       );
       if (namedDownload.hasMatch(input) &&
           RegExp(r'图片|素材|文件|查看|列出').hasMatch(input)) {
@@ -301,10 +301,10 @@ final class AgentOSToolkitClient
         : r'\b(?:inspect|list|scan|stat)\b|查看|盘点|列出|扫描';
     return variants.any(
       (value) => RegExp(
-        '(?:$verb)' +
-            r'''[\s:`"“']*''' +
-            '(${RegExp.escape(value)})' +
-            r'''(?=$|[\s`"”'，。；！？])''',
+        '(?:$verb)'
+        r'''[\s:`"“']*'''
+        '(${RegExp.escape(value)})'
+        r'''(?=$|[\s`"”'，。；！？])''',
         caseSensitive: false,
       ).allMatches(input).any((match) => match.group(1) == value),
     );
@@ -934,8 +934,9 @@ final class AgentOSToolkitClient
     if (!path.isAbsolute(target)) {
       // The filesystem tool has a per-thread cwd. This callback deliberately
       // avoids guessing it; canonical external calls already contain paths.
-      if (!textEditor || workspace == null || target.startsWith('~'))
+      if (!textEditor || workspace == null || target.startsWith('~')) {
         return null;
+      }
       target = path.normalize(path.join(workspace.workingDirectory, target));
     }
     if (guardedWrite) {

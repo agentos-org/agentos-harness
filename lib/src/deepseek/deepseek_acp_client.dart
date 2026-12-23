@@ -10,8 +10,10 @@ import 'package:path/path.dart' as path;
 /// `session/request_permission`. Keeping this callback at the protocol client
 /// boundary means the model adapter can apply the Harness approval policy
 /// without exposing JSON-RPC details to the HTTP layer.
-typedef DeepSeekServerRequestHandler =
-    Future<Object?> Function(String method, Map<String, Object?> params);
+typedef DeepSeekServerRequestHandler = Future<Object?> Function(
+  String method,
+  Map<String, Object?> params,
+);
 
 /// Runtime options for the DeepSeek Harness ACP child process.
 ///
@@ -136,11 +138,8 @@ final class DeepSeekAcpClient {
   bool _closed = false;
   bool _processExitHandled = false;
 
-  DeepSeekAcpClient({
-    DeepSeekAcpOptions? options,
-    DeepSeekServerRequestHandler? serverRequestHandler,
-  }) : options = options ?? DeepSeekAcpOptions.fromEnvironment(),
-       _serverRequestHandler = serverRequestHandler;
+  DeepSeekAcpClient({DeepSeekAcpOptions? options, this._serverRequestHandler})
+    : options = options ?? DeepSeekAcpOptions.fromEnvironment();
 
   set serverRequestHandler(DeepSeekServerRequestHandler? handler) {
     _serverRequestHandler = handler;
@@ -795,9 +794,8 @@ String? _findCompatibleNode(Map<String, String> source) {
   try {
     final result = Process.runSync(executable, const ['--version']);
     if (result.exitCode != 0) return null;
-    final match = RegExp(
-      r'^v(\d+)\.(\d+)',
-    ).firstMatch(result.stdout.toString().trim());
+    final match = RegExp(r'^v(\d+)\.(\d+)')
+        .firstMatch(result.stdout.toString().trim());
     if (match == null) return null;
     return (
       major: int.parse(match.group(1)!),

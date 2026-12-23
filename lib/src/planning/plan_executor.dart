@@ -24,20 +24,18 @@ final class PlanStepExecution {
   });
 }
 
-typedef PlanStepHandler =
-    Future<PlanStepExecution> Function(
-      PlanStepSpec step, {
-      required int attempt,
-    });
+typedef PlanStepHandler = Future<PlanStepExecution> Function(
+  PlanStepSpec step, {
+  required int attempt,
+});
 
 typedef PlanStepResultHandler = FutureOr<void> Function(StepResult result);
 typedef PlanStepStopHandler = FutureOr<bool> Function(StepResult result);
 typedef PlanStepAttemptHandler = FutureOr<void> Function(StepAttempt attempt);
-typedef PlanStepResolver =
-    PlanStepSpec Function(
-      PlanStepSpec step,
-      Map<String, StepResult> completedSteps,
-    );
+typedef PlanStepResolver = PlanStepSpec Function(
+  PlanStepSpec step,
+  Map<String, StepResult> completedSteps,
+);
 
 final class PlanExecutionRequest {
   final HarnessPlan plan;

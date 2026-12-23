@@ -236,7 +236,7 @@ final class HarnessAgentLoop implements AgentLoop {
     }
     var steeringRevision = 0;
     ({NoProgressDecision decision, Map<String, Object?> evidence})?
-        noProgressIntervention;
+    noProgressIntervention;
     final toolCalls = List<ToolCallRecord>.from(request.initialToolCalls);
     final contextArtifactIds = <String>{
       ..._stringList(request.state['contextArtifactIds']),
@@ -1267,7 +1267,8 @@ final class HarnessAgentLoop implements AgentLoop {
                 }
               }
             }
-            final delta = event.type == HarnessEventType.agentChunk &&
+            final delta =
+                event.type == HarnessEventType.agentChunk &&
                 event.lifecycle == EventLifecycle.delta;
             if (delta) timing.beginDeltaForward();
             try {
@@ -2675,7 +2676,8 @@ final class HarnessAgentLoop implements AgentLoop {
                 if (reason != null) ...{
                   'reason': reason,
                   'dispatched': false,
-                  'nextAction': 'Use an available file reader. If missing, '
+                  'nextAction':
+                      'Use an available file reader. If missing, '
                       'search for a file read tool when permitted. '
                       'Do not repeat the rejected call.',
                 },
@@ -3168,8 +3170,8 @@ final class HarnessAgentLoop implements AgentLoop {
                     result: capturedImages.result,
                     mayChangeFiles:
                         definition.sideEffect ||
-                            !definition.sideEffectKnown ||
-                            workspaceApproval?.requiresApproval == true,
+                        !definition.sideEffectKnown ||
+                        workspaceApproval?.requiresApproval == true,
                     failed: false,
                     policy: request.noProgressPolicy!,
                   );
@@ -3439,15 +3441,10 @@ final class HarnessAgentLoop implements AgentLoop {
         final intervention = noProgressIntervention;
         noProgressIntervention = null;
         if (intervention != null) {
-          await emit(
-            HarnessEventType.toolNoProgress,
-            EventLifecycle.info,
-            {
-              ...intervention.evidence,
-              'action': intervention.decision.action.name,
-            },
-            callId: intervention.evidence['callId'] as String?,
-          );
+          await emit(HarnessEventType.toolNoProgress, EventLifecycle.info, {
+            ...intervention.evidence,
+            'action': intervention.decision.action.name,
+          }, callId: intervention.evidence['callId'] as String?);
         }
         if (intervention?.decision.action == NoProgressAction.changeStrategy) {
           messages.add(
@@ -3865,7 +3862,11 @@ final class HarnessAgentLoop implements AgentLoop {
             ? _completeFencedModel(executor, request, forwardActiveEvent)
             : executor.complete(request, events: forwardActiveEvent),
       );
-      return await _raceWithSteering(operation, control, interruptOnPause: true);
+      return await _raceWithSteering(
+        operation,
+        control,
+        interruptOnPause: true,
+      );
     } on ExecutionSteered {
       // The abandoned request may keep streaming while cancellation settles.
       deadline.close();
