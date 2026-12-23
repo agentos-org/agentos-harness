@@ -17,18 +17,12 @@ fi
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 TARGET="$1"
 case "$TARGET" in
-  linux-arm64)
-    PLATFORM=linux/arm64
-    DEFAULT_APT_MIRROR=https://mirrors.ustc.edu.cn/ubuntu-ports
-    ;;
-  linux-x64)
-    PLATFORM=linux/amd64
-    DEFAULT_APT_MIRROR=https://mirrors.ustc.edu.cn/ubuntu
-    ;;
+  linux-arm64) PLATFORM=linux/arm64 ;;
+  linux-x64) PLATFORM=linux/amd64 ;;
   *) usage >&2; exit 2 ;;
 esac
 
-APT_MIRROR="${HARNESS_APT_MIRROR:-$DEFAULT_APT_MIRROR}"
+APT_MIRROR="${HARNESS_APT_MIRROR:-https://mirrors.ustc.edu.cn/debian}"
 NPM_REGISTRY="${HARNESS_NPM_REGISTRY:-${npm_config_registry:-https://registry.npmmirror.com}}"
 DART_ARCHIVE_BASE="${HARNESS_DART_ARCHIVE_BASE:-https://storage.flutter-io.cn/dart-archive}"
 DOCKERFILE="$ROOT_DIR/tool/Dockerfile.cloud-builder"
@@ -60,12 +54,15 @@ trap 'rm -f "$TEMP_ARCHIVE"' EXIT
 docker run --rm --platform "$PLATFORM" \
   --volume "$ROOT_DIR:/workspace" \
   --volume /workspace/web/node_modules \
+  --volume "agentos-harness-pnpm-$TARGET:/pnpm/store" \
+  --env pnpm_config_store_dir=/pnpm/store \
   --workdir /workspace \
   --env VITE_BASE_PATH=/agentos-server/apps/harness/ \
   --env HARNESS_VENDOR_ARTIFACTS_DIR=/workspace/build/engine-cache \
   --env HARNESS_BUILD_ENGINE_ARTIFACTS=1 \
   --env HARNESS_REQUIRE_ENGINE_ARTIFACTS=1 \
   --env HARNESS_ALLOW_DIRTY_LOCAL_BUILD \
+  --env "PUB_HOSTED_URL=${HARNESS_PUB_HOSTED_URL:-https://pub.flutter-io.cn}" \
   --env "npm_config_registry=$NPM_REGISTRY" \
   --entrypoint bash "$IMAGE" -euc '
     git config --global --add safe.directory /workspace

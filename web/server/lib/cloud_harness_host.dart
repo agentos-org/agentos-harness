@@ -300,7 +300,13 @@ final class CloudHarnessHost {
           }
         }
         if (method == 'GET' && segments.length == 4 && segments[1] == 'runs') {
-          await _runtimeEngine().refreshSharedThreadCatalog();
+          final engine = _runtimeEngine();
+          await engine.refreshSharedThreadCatalog();
+          // A non-owner would read the shared checkpoint as a paused recovery.
+          final threadId = engine.threadIdForRun(segments[2]);
+          if (threadId == null || !ownsThread(threadId)) {
+            return await _reject(request, HttpStatus.notFound, 'Unknown run');
+          }
         }
         if (method == 'GET' && path == '/v1/runtime/harness-engine') {
           request.response.headers.contentType = ContentType.json;

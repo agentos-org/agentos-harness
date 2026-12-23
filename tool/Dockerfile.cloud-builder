@@ -1,22 +1,22 @@
-FROM rust:1.99.1-slim-bookworm AS rust
-FROM node:24.22.3-bookworm AS node
-FROM ubuntu:24.04
-
-COPY --from=node /usr/local/ /usr/local/
-COPY --from=node /etc/ssl/certs/ /etc/ssl/certs/
+FROM node:24.22.3-trixie-slim
 
 ARG APT_MIRROR
-RUN sed -i -E "s@https?://(ports\.ubuntu\.com/ubuntu-ports/?|archive\.ubuntu\.com/ubuntu/?|security\.ubuntu\.com/ubuntu/?)@${APT_MIRROR}@g" /etc/apt/sources.list.d/ubuntu.sources \
-    && apt-get -o Acquire::Retries=3 -o Acquire::http::Timeout=60 -o Acquire::https::Timeout=60 update \
-    && DEBIAN_FRONTEND=noninteractive apt-get -o Acquire::Retries=3 -o Acquire::http::Timeout=60 -o Acquire::https::Timeout=60 install -y --no-install-recommends \
+# Slim images may lack the system CA bundle before the first HTTPS apt update.
+RUN node -p 'require("node:tls").rootCertificates.join("\n")' > /tmp/node-ca.pem \
+    && sed -i -E "s@https?://deb.debian.org/debian@${APT_MIRROR}@g" /etc/apt/sources.list.d/debian.sources \
+    && apt-get -o Acquire::https::CaInfo=/tmp/node-ca.pem -o Acquire::Retries=3 update \
+    && DEBIAN_FRONTEND=noninteractive apt-get -o Acquire::https::CaInfo=/tmp/node-ca.pem -o Acquire::Retries=3 install -y --no-install-recommends \
         build-essential ca-certificates clang cmake curl git git-lfs \
         libatomic1 libclang-dev libsqlite3-dev libssl-dev ninja-build pkg-config \
-        protobuf-compiler python3 rsync unzip xz-utils \
-    && rm -rf /var/lib/apt/lists/*
+        protobuf-compiler python3 rsync rustup unzip xz-utils \
+    && rm -rf /var/lib/apt/lists/* /tmp/node-ca.pem
 
-COPY --from=rust /usr/local/rustup/ /usr/local/rustup/
-COPY --from=rust /usr/local/cargo/bin/ /usr/local/cargo/bin/
-ENV RUSTUP_HOME=/usr/local/rustup PATH="/usr/local/cargo/bin:$PATH"
+# Only the rustup launcher is installed here. Cargo runs on Rust cache misses.
+ENV RUSTUP_DIST_SERVER=https://rsproxy.cn \
+    HARNESS_RUST_VERSION=1.99.1
+RUN mkdir -p /root/.cargo \
+    && printf '%s\n' '[source.crates-io]' 'replace-with = "rsproxy"' \
+       '[source.rsproxy]' 'registry = "sparse+https://rsproxy.cn/index/"' > /root/.cargo/config.toml
 
 ARG TARGETARCH
 ARG DART_VERSION=3.13.5
@@ -37,5 +37,6 @@ ENV PATH="/opt/dart-sdk/bin:$PATH"
 # Keep npm registry and pnpm changes from invalidating the Dart SDK layer.
 ARG PNPM_VERSION
 ARG NPM_REGISTRY
+ENV COREPACK_NPM_REGISTRY=${NPM_REGISTRY}
 RUN corepack enable pnpm \
-    && COREPACK_NPM_REGISTRY="$NPM_REGISTRY" corepack install --global "pnpm@$PNPM_VERSION"
+    && corepack install --global "pnpm@$PNPM_VERSION"

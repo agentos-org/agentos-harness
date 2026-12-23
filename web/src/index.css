@@ -1251,7 +1251,7 @@ select:focus-visible {
 }
 
 .app-sidebar .harness-engine-selector {
-  flex: 1 1 0;
+  flex: 0 1 auto;
   min-width: 0;
   max-width: 13rem;
 }

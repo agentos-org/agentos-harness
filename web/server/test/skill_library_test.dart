@@ -448,6 +448,7 @@ void main() {
     });
 
     final engines = <String, InMemoryHarnessEngine>{};
+    final pendingModels = <String, Completer<void>>{};
     final workers = <String, String>{};
     Future<int> start(String name) async {
       final storage = await JsonlHarnessStorage.open(
@@ -467,16 +468,20 @@ void main() {
       }, name)!;
       final decision = name == 'agentos' ? host.createDecisionClient() : null;
       final model = _SkillModel(
-        completeWith: (request) => _completeCloudToolModel(
-          request,
-          router: () => engines[name]!.toolExecutionCoordinator,
-          nativeCallback: name != 'agentos',
-          decision: decision,
-          visionRequests: visionRequests,
-        ),
+        completeWith: (request) async {
+          await pendingModels[request.threadId]?.future;
+          return _completeCloudToolModel(
+            request,
+            router: () => engines[name]!.toolExecutionCoordinator,
+            nativeCallback: name != 'agentos',
+            decision: decision,
+            visionRequests: visionRequests,
+          );
+        },
       );
       final engine = await InMemoryHarnessEngine.restoreFrom(
         persistence: storage.persistence,
+        threadCatalog: storage.journal,
         modelExecutor: host
             .protect(HarnessBackend(id: name, modelExecutor: model))
             .modelExecutor,
@@ -544,7 +549,7 @@ void main() {
         ..set('x-agentos-user-id', user)
         ..set('x-agentos-user-token', 'test.$token.test')
         ..contentType = ContentType.json;
-      request.write(jsonEncode(data));
+      if (method != 'GET') request.write(jsonEncode(data));
       final response = await request.close();
       final body = await utf8.decoder.bind(response).join();
       expect(response.statusCode, inInclusiveRange(200, 299), reason: body);
@@ -557,6 +562,12 @@ void main() {
       String identity,
       String input,
     ) async {
+      final actor =
+          'cloud.${sha256.convert(utf8.encode(jsonEncode(['agentos-web', user])))}';
+      final threadId =
+          CloudHarnessRouter.scopePrefix(actor) +
+          CloudHarnessRouter.encode('chat-$identity');
+      final releaseModel = pendingModels[threadId] = Completer<void>();
       final receipt = await send(
         '/v1/threads/chat-$identity/commands',
         user,
@@ -592,12 +603,25 @@ void main() {
       );
       final engine = engines[name]!;
       final runId = receipt['runId'] as String;
+      try {
+        // Other workers see the same checkpoint but must not report a recovery pause.
+        final snapshot = await send(
+          '/v1/runs/$runId/result',
+          user,
+          identity,
+          'GET',
+          {},
+        );
+        expect(
+          snapshot['status'],
+          isIn(['created', 'preparing', 'running']),
+          reason: name,
+        );
+      } finally {
+        releaseModel.complete();
+        pendingModels.remove(threadId);
+      }
       if (name == 'agentos') {
-        final actor =
-            'cloud.${sha256.convert(utf8.encode(jsonEncode(['agentos-web', user])))}';
-        final threadId =
-            CloudHarnessRouter.scopePrefix(actor) +
-            CloudHarnessRouter.encode('chat-$identity');
         final approval = await engine
             .subscribe(threadId)
             .firstWhere(

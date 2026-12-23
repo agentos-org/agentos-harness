@@ -260,6 +260,18 @@ if [ -n "${SERVER_BUNDLE}" ]; then
   [ -d "${SERVER_BUNDLE}" ] || fail "server bundle is unavailable: ${SERVER_BUNDLE}"
 else
   server_build_root="$(mktemp -d "${TMPDIR:-/tmp}/harness-server.XXXXXX")"
+  # Pub records its host in the lockfile. Keep the release checkout intact
+  # and enforce the same package versions and checksums on the mirror.
+  if [ -n "${PUB_HOSTED_URL:-}" ] && [ "${PUB_HOSTED_URL}" != "https://pub.dev" ]; then
+    pub_root="${server_build_root}/source"
+    server_build_root="${server_build_root}/output"
+    mkdir -p "${pub_root}/web/server"
+    ln -s "${ROOT_DIR}/lib" "${ROOT_DIR}/pubspec.yaml" "${pub_root}/"
+    cp -R "${SERVER_ROOT}/bin" "${SERVER_ROOT}/lib" "${SERVER_ROOT}/pubspec.yaml" "${pub_root}/web/server/"
+    sed "s|https://pub.dev|${PUB_HOSTED_URL%/}|g" "${SERVER_ROOT}/pubspec.lock" > "${pub_root}/web/server/pubspec.lock"
+    SERVER_ROOT="${pub_root}/web/server"
+    DART_PUB_GET_ARGS="--enforce-lockfile ${DART_PUB_GET_ARGS:-}"
+  fi
   (
     cd "${SERVER_ROOT}"
     "${DART_BIN}" pub get ${DART_PUB_GET_ARGS:-}
@@ -365,6 +377,10 @@ if [ "${BUILD_ENGINE_ARTIFACTS}" = "1" ]; then
     need_cargo=1
   fi
   if [ "${need_cargo}" = "1" ]; then
+    if [ -n "${HARNESS_RUST_VERSION:-}" ]; then
+      export RUSTUP_TOOLCHAIN="${HARNESS_RUST_VERSION}"
+      rustup toolchain install "${RUSTUP_TOOLCHAIN}" --profile minimal --no-self-update
+    fi
     command -v cargo >/dev/null 2>&1 || fail "cargo is required when vendor artifacts need rebuilding"
   fi
 
@@ -399,11 +415,21 @@ if [ "${BUILD_ENGINE_ARTIFACTS}" = "1" ]; then
     [ -f "${engine_dir}/deepseek-harness/package.json" ]; then
     deepseek_root="${engine_dir}/deepseek-harness"
     (
+      # The isolated cloud source copy has no .git for DeepSeek's build metadata.
+      if [ -n "${HARNESS_ENGINE_BUILD_DIR:-}" ]; then
+        DSH_CLIENT_COMMIT_HASH="$(git -C "${ROOT_DIR}/vendor/deepseek-harness" rev-parse HEAD)"
+        export DSH_CLIENT_COMMIT_HASH
+      fi
       cd "${deepseek_root}"
       if [ ! -d node_modules ]; then
         "${PNPM_BIN}" install --frozen-lockfile --package-import-method copy
       fi
-      "${PNPM_BIN}" run build
+      if [ -n "${HARNESS_ENGINE_BUILD_DIR:-}" ]; then
+        # Avoid overlapping the memory-heavy host check and client compiler in Docker.
+        "${PNPM_BIN}" run build --serial
+      else
+        "${PNPM_BIN}" run build
+      fi
     )
     vendor_deepseek_built=1
   fi

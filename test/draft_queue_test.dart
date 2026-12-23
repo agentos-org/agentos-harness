@@ -69,10 +69,9 @@ void main() {
       final promoted =
           afterPromote.pending('draft-thread').single as SubmitTurn;
       expect(promoted.queueMode, TurnQueueMode.insertNext);
-      expect(
-        (afterPromote.takeNext('draft-thread') as SubmitTurn).turnId,
-        'draft-2',
-      );
+      final next = afterPromote.takeNext('draft-thread');
+      await afterPromote.flush();
+      expect((next as SubmitTurn).turnId, 'draft-2');
     } finally {
       await directory.delete(recursive: true);
     }

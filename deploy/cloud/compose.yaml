@@ -1,6 +1,6 @@
 services:
   harness:
-    image: node:24-trixie-slim
+    image: node:24.22.3-trixie-slim
     init: true
     restart: unless-stopped
     ports:
